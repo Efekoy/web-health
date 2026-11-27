@@ -3,6 +3,7 @@ import time
 from datetime import datetime, timezone
 import csv
 from pathlib import Path
+import argparse
 
 results_path = Path(__file__).resolve().parent / "results_with_errors.csv"
 
@@ -74,18 +75,25 @@ def check_website(url):
         writer.writerow([timestamp,url,status_code,duration,error])
 
 
-def main():
+def main(once=False):
     while True:
         for url in urls:
             check_website(url)
+
+        if once:
+            return
 
         print("Waiting 5 minutes before checking")
         time.sleep(300)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--once", action="store_true")
+    args=parser.parse_args()
+
     try:
-        main()
+        main(once=args.once)
 
     except KeyboardInterrupt:
         print("\n Monitor Stopped")
